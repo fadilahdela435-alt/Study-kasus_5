@@ -1,0 +1,178 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+// CLASS 1: CLASS INDUK
+class Akun {
+protected:
+    string namaPemilik;
+    string nomorAkun;
+    double saldo;
+
+public:
+    Akun(string nama, string nomor, double saldoAwal) {
+        namaPemilik = nama;
+        nomorAkun = nomor;
+        saldo = saldoAwal;
+    }
+
+    virtual void tampilkanInfo() {
+        cout << "Nama Pemilik : " << namaPemilik << endl;
+        cout << "Nomor Akun   : " << nomorAkun << endl;
+        cout << "Saldo        : Rp" << saldo << endl;
+    }
+
+    void setor(double jumlah) {
+        if (jumlah > 0) {
+            saldo += jumlah;
+            cout << "Setoran berhasil!" << endl;
+        }
+    }
+
+    void tarik(double jumlah) {
+        if (jumlah > 0 && jumlah <= saldo) {
+            saldo -= jumlah;
+            cout << "Penarikan berhasil!" << endl;
+        } else {
+            cout << "Saldo tidak mencukupi!" << endl;
+        }
+    }
+
+    double getSaldo() {
+        return saldo;
+    }
+};
+
+// CLASS 2: AKUN BANK
+class AkunBank : public Akun {
+private:
+    string namaBank;
+
+public:
+    AkunBank(string nama, string nomor, double saldoAwal,
+             string bank)
+        : Akun(nama, nomor, saldoAwal) {
+        namaBank = bank;
+    }
+
+    void tampilkanInfo() override {
+        cout << "\n=== AKUN BANK ===" << endl;
+        Akun::tampilkanInfo();
+        cout << "Nama Bank    : " << namaBank << endl;
+    }
+};
+
+// CLASS 3: DOMPET DIGITAL
+class DompetDigital : public Akun {
+private:
+    string namaAplikasi;
+
+public:
+    DompetDigital(string nama, string nomor, double saldoAwal,
+                  string aplikasi)
+        : Akun(nama, nomor, saldoAwal) {
+        namaAplikasi = aplikasi;
+    }
+
+    void tampilkanInfo() override {
+        cout << "\n=== DOMPET DIGITAL ===" << endl;
+        Akun::tampilkanInfo();
+        cout << "Aplikasi     : " << namaAplikasi << endl;
+    }
+};
+
+// CLASS 4: TRANSAKSI
+class Transaksi {
+private:
+    string jenisTransaksi;
+    double jumlah;
+
+public:
+    Transaksi(string jenis, double nominal) {
+        jenisTransaksi = jenis;
+        jumlah = nominal;
+    }
+
+    void proses(Akun &akun) {
+        if (jenisTransaksi == "Setor") {
+            akun.setor(jumlah);
+        } else if (jenisTransaksi == "Tarik") {
+            akun.tarik(jumlah);
+        }
+
+        cout << "Jenis Transaksi : "
+             << jenisTransaksi << endl;
+        cout << "Jumlah          : Rp"
+             << jumlah << endl;
+    }
+};
+
+// CLASS 5: PENGGUNA
+class Pengguna {
+private:
+    string nama;
+    AkunBank *bank;
+    DompetDigital *dompet;
+
+public:
+    Pengguna(string namaPengguna,
+             AkunBank *akunBank,
+             DompetDigital *akunDompet) {
+        nama = namaPengguna;
+        bank = akunBank;
+        dompet = akunDompet;
+    }
+
+    void tampilkanAkun() {
+        cout << "\nNama Pengguna: " << nama << endl;
+
+        bank->tampilkanInfo();
+        dompet->tampilkanInfo();
+    }
+};
+
+// PROGRAM UTAMA
+int main() {
+
+    AkunBank bank(
+        "Dela Fadlilah",
+        "123456789",
+        1000000,
+        "BRI"
+    );
+
+    DompetDigital dompet(
+        "Dela Fadlilah",
+        "089876543210",
+        500000,
+        "DANA"
+    );
+
+    Pengguna pengguna(
+        "Dela Fadlilah",
+        &bank,
+        &dompet
+    );
+
+    cout << "=== MANAJEMEN AKUN BANK / DOMPET DIGITAL ==="
+         << endl;
+
+    pengguna.tampilkanAkun();
+
+    cout << "\n=== TRANSAKSI BANK ===" << endl;
+
+    Transaksi transaksi1("Setor", 200000);
+    transaksi1.proses(bank);
+
+    cout << "\n=== TRANSAKSI DOMPET DIGITAL ===" << endl;
+
+    Transaksi transaksi2("Tarik", 100000);
+    transaksi2.proses(dompet);
+
+    cout << "\n=== SALDO AKHIR ===" << endl;
+
+    bank.tampilkanInfo();
+    dompet.tampilkanInfo();
+
+    return 0;
+}
